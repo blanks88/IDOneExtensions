@@ -1,0 +1,9 @@
+<Project>
+  <Target Name="KeepOpenApiSourceGeneratorInDirectReferences"
+          AfterTargets="ResolveLockFileAnalyzers"
+          Condition="'@(PackageReference->WithMetadataValue('Identity', 'Microsoft.AspNetCore.OpenApi'))' == ''">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer->WithMetadataValue('NuGetPackageId', 'Microsoft.AspNetCore.OpenApi'))" />
+    </ItemGroup>
+  </Target>
+</Project>

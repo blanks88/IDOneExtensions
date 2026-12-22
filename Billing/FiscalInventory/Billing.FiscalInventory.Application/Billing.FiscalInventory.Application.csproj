@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Billing.FiscalInventory.Domain\Billing.FiscalInventory.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ItiaMX.Application" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Handlers and validators are internal; their unit tests create them directly. -->
+    <InternalsVisibleTo Include="Billing.FiscalInventory.Tests" />
+  </ItemGroup>
+
+</Project>

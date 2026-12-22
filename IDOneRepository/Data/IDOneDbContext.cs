@@ -19,6 +19,8 @@ public partial class IDOneDbContext : DbContext
 
     public virtual DbSet<CatalogsSatProduct> CatalogsSatProducts { get; set; }
 
+    public virtual DbSet<FiscalCfdi> FiscalCfdis { get; set; }
+
     public virtual DbSet<Currency> Currencies { get; set; }
 
     public virtual DbSet<PortfolioProduct> PortfolioProducts { get; set; }

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../Billing.FiscalInventory.Api/Billing.FiscalInventory.Api.csproj" />
+    <ProjectReference Include="../Billing.FiscalInventory.Adapters/Billing.FiscalInventory.Adapters.csproj" />
+    <PackageReference Include="ItiaMX.Persistence.PostgreSQL" />
+    <PackageReference Include="Npgsql" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <None Include="../run-fiscal-inventory.sh" Link="run-fiscal-inventory.sh" CopyToPublishDirectory="PreserveNewest" />
+    <InternalsVisibleTo Include="Billing.FiscalInventory.Tests" />
+  </ItemGroup>
+</Project>

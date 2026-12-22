@@ -1,0 +1,84 @@
+name: Billing PR checks
+
+on: pull_request
+
+concurrency:
+  group: billing-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  reconciliation:
+    name: SAT reconciliation and three-day follow-up
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        ports:
+          - 5432:5432
+        env:
+          POSTGRES_DB: billing_test
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      SAT_TEST_CONNECTION: Host=localhost;Database=billing_test;Username=postgres;Password=postgres
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Prepare the PostgreSQL fixture for the reconciler
+        env:
+          PGPASSWORD: postgres
+        run: psql -X -v ON_ERROR_STOP=1 -h localhost -U postgres -d billing_test -f Billing/tests/follow-up/reconciler-schema.sql
+      - name: Test nightly SAT reconciliation
+        run: dotnet test Billing/SatReconciliation.Tests --configuration Release
+      - name: Verify the stored response for each UUID over three days
+        env:
+          PGUSER: postgres
+          PGPASSWORD: postgres
+        run: Billing/tests/follow-up/test-producer.sh
+
+  inventory:
+    name: Fiscal inventory and architecture
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        ports:
+          - 5432:5432
+        env:
+          POSTGRES_DB: billing_test
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      INVENTORY_TEST_CONNECTION: Host=localhost;Database=billing_test;Username=postgres;Password=postgres
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore the fiscal inventory tests
+        env:
+          GITHUB_PACKAGES_USER: ${{ vars.ITIAMX_PACKAGES_USER || github.repository_owner }}
+          GITHUB_PACKAGES_TOKEN: ${{ secrets.ITIAMX_PACKAGES_READ_TOKEN }}
+        run: |
+          : "${GITHUB_PACKAGES_TOKEN:?Configure ITIAMX_PACKAGES_READ_TOKEN for read-only access to the ItiaMX packages}"
+          dotnet restore Billing/FiscalInventory/Billing.FiscalInventory.Tests
+          dotnet restore Billing/FiscalInventory/Billing.FiscalInventory.Architecture.Tests
+      - name: Test fiscal inventory and architecture
+        run: |
+          dotnet test Billing/FiscalInventory/Billing.FiscalInventory.Tests --configuration Release --no-restore
+          dotnet test Billing/FiscalInventory/Billing.FiscalInventory.Architecture.Tests --configuration Release --no-restore
