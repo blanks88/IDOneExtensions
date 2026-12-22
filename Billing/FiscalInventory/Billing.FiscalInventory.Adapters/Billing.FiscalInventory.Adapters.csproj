@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Billing.FiscalInventory.Application/Billing.FiscalInventory.Application.csproj" />
+    <PackageReference Include="Fiscalapi.Credentials" />
+    <PackageReference Include="Fiscalapi.XmlDownloader" />
+    <PackageReference Include="Npgsql" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <InternalsVisibleTo Include="Billing.FiscalInventory.Host" />
+    <InternalsVisibleTo Include="Billing.FiscalInventory.Tests" />
+  </ItemGroup>
+</Project>

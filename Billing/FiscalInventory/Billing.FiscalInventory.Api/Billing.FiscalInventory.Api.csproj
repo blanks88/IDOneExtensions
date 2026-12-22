@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Billing.FiscalInventory.Application\Billing.FiscalInventory.Application.csproj" />
+    <ProjectReference Include="..\Billing.FiscalInventory.Infrastructure\Billing.FiscalInventory.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ItiaMX.Api" />
+  </ItemGroup>
+
+</Project>
