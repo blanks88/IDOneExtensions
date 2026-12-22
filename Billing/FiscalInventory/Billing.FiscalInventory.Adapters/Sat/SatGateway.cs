@@ -26,12 +26,18 @@ internal sealed class SatGateway(HttpClient http, Credential credential) : ISatG
     private readonly DownloadService download = new(http, NullLogger<DownloadService>.Instance);
     private Token? token;
 
+    internal static Credential LoadConfiguredCredential(string rfc, Func<string, string?> read)
+    {
+        string Required(string name) => read(name) is { Length: > 0 } value
+            ? value : throw new InvalidDataException($"Falta {name}.");
+        if (read("SAT_EFIRMA_CERT_BASE64") != null || read("SAT_EFIRMA_KEY_BASE64") != null || read("SAT_EFIRMA_PASSWORD") != null)
+            return CreateCredential(rfc, Required("SAT_EFIRMA_CERT_BASE64"), Required("SAT_EFIRMA_KEY_BASE64"), Required("SAT_EFIRMA_PASSWORD"));
+
+        return LoadCredential(rfc, Required("SAT_EFIRMA_CERT_PATH"), Required("SAT_EFIRMA_KEY_PATH"), Required("SAT_EFIRMA_PASSWORD_FILE"));
+    }
+
     internal static Credential LoadCredential(string rfc, string cerPath, string keyPath, string passwordPath)
     {
-        var certificate = new Certificate(Convert.ToBase64String(File.ReadAllBytes(cerPath)));
-        if (!certificate.IsFiel() || !certificate.IsValid() || certificate.ValidFrom > DateTime.Now ||
-            !string.Equals(certificate.Rfc, rfc, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("Se requiere la e.firma vigente del RFC configurado.");
         var lines = File.ReadLines(passwordPath).Where(line => line.Length != 0).Take(2).ToArray();
         if (lines.Length != 1)
             throw new InvalidDataException("Se requiere una sola línea no vacía en el archivo de contraseña.");
@@ -39,7 +45,23 @@ internal sealed class SatGateway(HttpClient http, Credential credential) : ISatG
         var password = lines[0].StartsWith(label, StringComparison.OrdinalIgnoreCase) ? lines[0][label.Length..] : lines[0];
         if (password.Length == 0)
             throw new InvalidDataException("El archivo de contraseña carece de valor.");
-        var credential = new Credential(certificate, new PrivateKey(Convert.ToBase64String(File.ReadAllBytes(keyPath)), password));
+        return CreateCredential(rfc, Convert.ToBase64String(File.ReadAllBytes(cerPath)), Convert.ToBase64String(File.ReadAllBytes(keyPath)), password);
+    }
+
+    private static Credential CreateCredential(string rfc, string certBase64, string keyBase64, string password)
+    {
+        var certificate = new Certificate(certBase64);
+        if (!certificate.IsFiel() || !certificate.IsValid() || certificate.ValidFrom > DateTime.Now ||
+            !string.Equals(certificate.Rfc, rfc, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Se requiere la e.firma vigente del RFC configurado.");
+        var credential = new Credential(certificate, new PrivateKey(keyBase64, password));
+        using var cert = X509CertificateLoader.LoadCertificate(certificate.RawDataBytes);
+        using var publicKey = cert.GetRSAPublicKey();
+        if (publicKey == null || !publicKey.ExportSubjectPublicKeyInfo().AsSpan().SequenceEqual(credential.PrivateKey.RsaPrivateKey.ExportSubjectPublicKeyInfo()))
+        {
+            credential.Dispose();
+            throw new InvalidDataException("La llave no corresponde al certificado.");
+        }
         credential.ConfigureAlgorithmForXmlDownloader();
         return credential;
     }

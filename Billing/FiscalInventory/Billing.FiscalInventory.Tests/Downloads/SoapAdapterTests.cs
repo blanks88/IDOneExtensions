@@ -92,6 +92,12 @@ public sealed class SoapAdapterTests
     private sealed class CredentialFiles : IDisposable
     {
         private readonly DirectoryInfo dir = Directory.CreateTempSubdirectory();
+        internal Dictionary<string, string> HerokuConfig => new()
+        {
+            ["SAT_EFIRMA_CERT_BASE64"] = Convert.ToBase64String(File.ReadAllBytes(Path.Combine(dir.FullName, "test.cer"))),
+            ["SAT_EFIRMA_KEY_BASE64"] = Convert.ToBase64String(File.ReadAllBytes(Path.Combine(dir.FullName, "test.key"))),
+            ["SAT_EFIRMA_PASSWORD"] = Password
+        };
         internal string PasswordFile => Path.Combine(dir.FullName, "password");
         internal string Password { get; } = "  " + Guid.NewGuid() + "  ";
 
@@ -133,7 +139,10 @@ public sealed class SoapAdapterTests
     public async Task Authenticates_locally_and_roundtrips_the_four_sat_operations()
     {
         using var files = new CredentialFiles();
-        using var credential = files.Load();
+        var config = files.HerokuConfig;
+        using var credential = SatGateway.LoadConfiguredCredential(Samples.Owner, name => config.GetValueOrDefault(name));
+        config.Remove("SAT_EFIRMA_PASSWORD");
+        Assert.Throws<InvalidDataException>(() => SatGateway.LoadConfiguredCredential(Samples.Owner, name => config.GetValueOrDefault(name)));
         var fixture = new SatServiceFixture();
         using var client = new HttpClient(fixture);
         var sat = new SatGateway(client, credential);

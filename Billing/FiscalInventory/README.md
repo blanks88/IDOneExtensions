@@ -22,6 +22,20 @@ docker build -f Billing/FiscalInventory/Dockerfile \
   -t idone-fiscal-inventory .
 ```
 
+### Configuración en Heroku
+
+En la app del **inventario fiscal**, configure `SAT_INVENTORY_RFC` y las tres [config vars de Heroku](https://devcenter.heroku.com/articles/config-vars) siguientes para el proceso de descarga. Introduzca los valores mediante el panel de la app o una actualización conjunta de la configuración por la Platform API.
+
+| Variable | Contenido |
+|---|---|
+| `SAT_EFIRMA_CERT_BASE64` | Bytes del certificado DER codificados en Base64. |
+| `SAT_EFIRMA_KEY_BASE64` | Bytes de la llave privada cifrada original, codificados en Base64. |
+| `SAT_EFIRMA_PASSWORD` | Contraseña exacta de la llave, incluidos los espacios que formen parte de ella. Omita etiquetas y saltos de línea del archivo local. |
+
+El host lee las tres variables en memoria durante la ejecución. Si se define alguna de ellas, exige el conjunto completo. Las rutas de archivos siguen disponibles para instalaciones con secretos montados. Mantenga los valores fuera de Git, argumentos de terminal, logs y capas de imagen.
+
+Con el host publicado, ejecute `dotnet /app/Billing.FiscalInventory.Host.dll check-credential` dentro de un dyno de la app para comprobar vigencia, RFC, contraseña y correspondencia entre certificado y llave. Esta verificación funciona sin base de datos ni llamadas al SAT. Para ejecutar la sincronización configure también las dos conexiones PostgreSQL de la tabla anterior.
+
 ## Ejecución
 
 Desde la raíz del proyecto de facturación:

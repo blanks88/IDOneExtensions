@@ -31,7 +31,7 @@ internal sealed class JobIdentity(string rfc) : ICurrentTenant, ICurrentUser
 
 internal static class Program
 {
-    private const string Usage = "fiscal-inventory migrate | sync CORTE [CLAVE] | status CORTE | report CORTE archivo.csv | report-metadata CORTE archivo.csv | packages CORTE directorio | adopt CLAVE FOLIO-SAT | retry CLAVE";
+    private const string Usage = "fiscal-inventory check-credential | migrate | sync CORTE [CLAVE] | status CORTE | report CORTE archivo.csv | report-metadata CORTE archivo.csv | packages CORTE directorio | adopt CLAVE FOLIO-SAT | retry CLAVE";
     private static string Required(string name) => Environment.GetEnvironmentVariable(name) is { Length: > 0 } value
         ? value : throw new ArgumentException($"Falta {name}.");
 
@@ -56,10 +56,16 @@ internal static class Program
         var ct = shutdown.Token;
         try
         {
-            var expected = args[0] switch { "migrate" => 1, "sync" or "status" or "retry" => 2, "adopt" or "report" or "report-metadata" or "packages" => 3, _ => -1 };
+            var expected = args[0] switch { "migrate" or "check-credential" => 1, "sync" or "status" or "retry" => 2, "adopt" or "report" or "report-metadata" or "packages" => 3, _ => -1 };
             if (args.Length != expected && !(args[0] == "sync" && args.Length == 3)) throw new ArgumentException(Usage);
             var rfc = Required("SAT_INVENTORY_RFC").Trim().ToUpperInvariant();
             if (!BatchPlan.IsRfc(rfc)) throw new ArgumentException("SAT_INVENTORY_RFC inválido.");
+            if (args[0] == "check-credential")
+            {
+                using var configured = SatGateway.LoadConfiguredCredential(rfc, Environment.GetEnvironmentVariable);
+                Console.WriteLine("e.firma validada.");
+                return 0;
+            }
             await using var app = Build(Required("SAT_INVENTORY_CONNECTION_STRING"), rfc);
             await using var scope = app.Services.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<FiscalInventoryDbContext>();
@@ -112,7 +118,7 @@ internal static class Program
                 }
                 return 0;
             }
-            using var credential = SatGateway.LoadCredential(rfc, Required("SAT_EFIRMA_CERT_PATH"), Required("SAT_EFIRMA_KEY_PATH"), Required("SAT_EFIRMA_PASSWORD_FILE"));
+            using var credential = SatGateway.LoadConfiguredCredential(rfc, Environment.GetEnvironmentVariable);
             using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromMinutes(3) };
             var sat = new SatGateway(http, credential);
             await sat.Authenticate(ct);
