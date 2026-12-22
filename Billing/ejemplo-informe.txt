@@ -1,0 +1,24 @@
+Conciliación de cancelaciones CFDI · 2026-12-18
+Preparado el 18/12/2026 03:04 (Ciudad de México).
+
+Cambios verificados (1)
+Empresa Demostración · Cliente de prueba 1 · DEMO-100 · UUID 00000000-0000-4000-8000-000000000001
+125 USD · Estado SAT: Cancelado · Solicitud: Cancelado con aceptación · Cancelabilidad: No cancelable
+Última verificación: 2026-12-18T09:02:00Z.
+Aceptación expresa del receptor reportada por SAT. Archivar la evidencia y revisar el acuse.
+
+Pendientes de cancelación (1)
+Empresa Demostración · Cliente de prueba 2 · DEMO-101 · UUID 00000000-0000-4000-8000-000000000002
+850 MXN · Estado SAT: Vigente · Solicitud: Solicitud rechazada · Cancelabilidad: Cancelable con aceptación
+Última verificación: 2026-12-18T09:02:00Z.
+El receptor rechazó la solicitud. Acordar el seguimiento con el cliente.
+
+Errores y excepciones (1)
+Empresa Demostración · Cliente de prueba 3 · DEMO-102 · UUID ausente
+300 MXN · Estado SAT: Sin verificar · Solicitud: Sin dato · Cancelabilidad: Sin dato
+Intento: 2026-12-18T09:02:00Z. Falta el CFDI asociado.
+Localizar el XML timbrado y su UUID.
+
+Importes por moneda (cada caso contado una vez)
+USD: 125.0
+MXN: 1150.0
