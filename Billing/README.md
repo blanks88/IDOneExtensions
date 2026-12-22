@@ -82,6 +82,14 @@ Preparar una base PostgreSQL local desechable con nombre terminado en `_test`, c
 dotnet test Billing/SatReconciliation.Tests
 ```
 
+Para probar el contador y los filtros del modal de extremo a extremo, desde la raíz del sincronizador ejecute lo siguiente con PostgreSQL local, .NET 10 y el entorno Ruby de IDOneApi:
+
+```sh
+Billing/tests/follow-up/run.sh /ruta/a/IDOneApi nombre_de_base_local_con_esquema_migrado
+```
+
+La prueba copia solo el esquema a una base temporal, carga dos sucursales sintéticas y lee el endpoint autenticado antes y después de tres conciliaciones con respuestas SAT simuladas. Verifica el contador, las filas de cada pestaña, un folio con dos UUID y la separación por empresa. Al terminar elimina la base temporal. Si se define `FOLLOWUP_SNAPSHOT_DIR`, guarda en ese directorio existente los JSON sintéticos para probar la interfaz con las mismas respuestas.
+
 En IDOneApi con `RAILS_ENV=test` y `DATABASE_URL` hacia la base de pruebas:
 
 ```sh
