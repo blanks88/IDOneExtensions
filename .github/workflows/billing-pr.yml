@@ -8,7 +8,6 @@ concurrency:
 
 permissions:
   contents: read
-  packages: read
 
 jobs:
   reconciliation:
@@ -73,9 +72,10 @@ jobs:
           dotnet-version: '10.0.x'
       - name: Restore the fiscal inventory tests
         env:
-          GITHUB_PACKAGES_USER: ${{ github.actor }}
-          GITHUB_PACKAGES_TOKEN: ${{ github.token }}
+          GITHUB_PACKAGES_USER: ${{ vars.ITIAMX_PACKAGES_USER || github.repository_owner }}
+          GITHUB_PACKAGES_TOKEN: ${{ secrets.ITIAMX_PACKAGES_READ_TOKEN }}
         run: |
+          : "${GITHUB_PACKAGES_TOKEN:?Configure ITIAMX_PACKAGES_READ_TOKEN for read-only access to the ItiaMX packages}"
           dotnet restore Billing/FiscalInventory/Billing.FiscalInventory.Tests
           dotnet restore Billing/FiscalInventory/Billing.FiscalInventory.Architecture.Tests
       - name: Test fiscal inventory and architecture
