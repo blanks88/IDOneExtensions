@@ -1,0 +1,24 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <ItiaMXVersion>3.3.0</ItiaMXVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="ItiaMX.Api" Version="$(ItiaMXVersion)" />
+    <PackageVersion Include="ItiaMX.Domain" Version="$(ItiaMXVersion)" />
+    <PackageVersion Include="ItiaMX.Application" Version="$(ItiaMXVersion)" />
+    <PackageVersion Include="ItiaMX.Persistence" Version="$(ItiaMXVersion)" />
+    <PackageVersion Include="ItiaMX.Persistence.SQLite" Version="$(ItiaMXVersion)" />
+    <PackageVersion Include="ItiaMX.Persistence.PostgreSQL" Version="$(ItiaMXVersion)" />
+    <PackageVersion Include="ItiaMX.ArchitectureRules" Version="$(ItiaMXVersion)" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
+    <PackageVersion Include="Fiscalapi.Credentials" Version="4.0.487" />
+    <PackageVersion Include="Fiscalapi.XmlDownloader" Version="6.1.0" />
+    <PackageVersion Include="Npgsql" Version="10.0.4" />
+    <PackageVersion Include="xunit.v3" Version="3.2.2" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.6.0" />
+  </ItemGroup>
+</Project>

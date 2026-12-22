@@ -1,0 +1,14 @@
+**
+!NuGet.Config
+!Billing/
+!Billing/FiscalInventory/
+!Billing/FiscalInventory/Directory.*.props
+!Billing/FiscalInventory/run-fiscal-inventory.sh
+!Billing/FiscalInventory/Directory.Build.targets
+!Billing/FiscalInventory/Billing.FiscalInventory.*/
+!Billing/FiscalInventory/Billing.FiscalInventory.*/**/
+!Billing/FiscalInventory/Billing.FiscalInventory.*/**/*.cs
+!Billing/FiscalInventory/Billing.FiscalInventory.*/*.csproj
+**/bin/
+**/obj/
+**/*.Tests/

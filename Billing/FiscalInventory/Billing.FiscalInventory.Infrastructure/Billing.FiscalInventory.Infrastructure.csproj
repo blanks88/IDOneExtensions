@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Billing.FiscalInventory.Application\Billing.FiscalInventory.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ItiaMX.Persistence" />
+  </ItemGroup>
+
+</Project>

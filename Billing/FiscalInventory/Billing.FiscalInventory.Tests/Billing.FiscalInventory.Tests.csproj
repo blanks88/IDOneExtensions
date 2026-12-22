@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The Api project is referenced for its assembly only: the architecture rules read the four layers of the module. -->
+    <ProjectReference Include="../Billing.FiscalInventory.Host/Billing.FiscalInventory.Host.csproj" />
+    <ProjectReference Include="..\Billing.FiscalInventory.Domain\Billing.FiscalInventory.Domain.csproj" />
+    <ProjectReference Include="..\Billing.FiscalInventory.Application\Billing.FiscalInventory.Application.csproj" />
+    <ProjectReference Include="..\Billing.FiscalInventory.Infrastructure\Billing.FiscalInventory.Infrastructure.csproj" />
+    <ProjectReference Include="..\Billing.FiscalInventory.Api\Billing.FiscalInventory.Api.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ItiaMX.Persistence.SQLite" />
+    <PackageReference Include="ItiaMX.ArchitectureRules" />
+  </ItemGroup>
+
+</Project>

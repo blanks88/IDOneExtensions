@@ -1,0 +1,8 @@
+{
+  "git": {
+    "approval": {
+      "commit_message": false,
+      "pull_request": false
+    }
+  }
+}
